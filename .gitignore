@@ -1,0 +1,46 @@
+# Node
+node_modules/
+dist/
+cdk.out/
+*.js
+*.d.ts
+!jest.config.js
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Lambda layers — built by CDK PythonLayerVersion at deploy time
+apps/infra/layers/*/python/
+
+# Test coverage & reports
+coverage/
+lcov.info
+test-results/
+playwright-report/
+
+# Env
+.env
+.env.local
+!.env.example
+!.env.local.example
+
+# CDK
+cdk.context.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Test artifacts
+coverage.json
+test-results.json

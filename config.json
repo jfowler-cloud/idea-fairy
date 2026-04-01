@@ -1,0 +1,43 @@
+{
+    "deploymentTier": "testing",
+    "awsRegion": "us-east-1",
+    "appName": "IdeaFairy",
+    "models": {
+        "testing": {
+            "enrichment": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+            "prioritization": "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+        },
+        "optimized": {
+            "enrichment": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+            "prioritization": "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+        },
+        "premium": {
+            "enrichment": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+            "prioritization": "us.anthropic.claude-opus-4-5-20251101-v1:0"
+        }
+    },
+    "bedrock": {
+        "maxTokens": 4096,
+        "temperature": 0.3
+    },
+    "ses": {
+        "fromEmail": "noreply@ideafairy.dev"
+    },
+    "requestLimits": {
+        "maxDescriptionLength": 2000,
+        "cooldownMinutes": 0
+    },
+    "testCommands": {
+        "agents": "cd apps/agents && uv run pytest tests/ --cov=. --cov-report=json -q",
+        "backend": "cd apps/functions && uv run pytest tests/ --cov=. --cov-report=json -q",
+        "frontend": "cd apps/web && npm run test:coverage",
+        "e2e": "cd apps/web && npm run test:e2e"
+    },
+    "dependencies": {
+        "sharedInfra": [
+            "cognito-pool"
+        ],
+        "sharedLibs": [],
+        "upstreamProjects": []
+    }
+}

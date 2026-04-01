@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idea Fairy — Architecture Overview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0e1a;
+            color: #c8cdd8;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a0a2e 0%, #2d1045 30%, #4a1942 60%, #8b1a1a 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 30% 50%, rgba(232, 0, 28, 0.12) 0%, transparent 70%),
+                        radial-gradient(ellipse at 70% 50%, rgba(168, 85, 247, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b8a, #e8001c, #ff4466);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        .header p {
+            color: #a0a8b8;
+            font-size: 1.1rem;
+            font-weight: 300;
+            position: relative;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 2rem;
+            flex-wrap: wrap;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #141825 0%, #1a1f30 100%);
+            border: 1px solid #252a3a;
+            border-radius: 12px;
+            padding: 1.25rem 2rem;
+            text-align: center;
+            min-width: 160px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: #3a3f52;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+        .stat-agents .stat-number { color: #a78bfa; }
+        .stat-functions .stat-number { color: #34d399; }
+        .stat-stacks .stat-number { color: #60a5fa; }
+        .stat-tables .stat-number { color: #fbbf24; }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 3rem;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 2.5rem;
+        }
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #e2e6f0;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .section-title .icon {
+            font-size: 1.2rem;
+        }
+
+        /* Card Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+        @media (max-width: 768px) {
+            .card-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #12162480;
+            border: 1px solid #1e2335;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-top: 3px solid transparent;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .card:hover {
+            background: #141828;
+            border-color: #2a2f45;
+        }
+        .card-agents { border-top-color: #a78bfa; }
+        .card-functions { border-top-color: #34d399; }
+        .card-infra { border-top-color: #60a5fa; }
+        .card-web { border-top-color: #f472b6; }
+
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e2e6f0;
+            margin-bottom: 0.75rem;
+        }
+        .card-agents h3 { color: #a78bfa; }
+        .card-functions h3 { color: #34d399; }
+        .card-infra h3 { color: #60a5fa; }
+        .card-web h3 { color: #f472b6; }
+
+        .card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .card li {
+            padding: 0.4rem 0;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #1a1f30;
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+        .card li:last-child { border-bottom: none; }
+        .card li .bullet {
+            flex-shrink: 0;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 0.5rem;
+        }
+        .card-agents .bullet { background: #a78bfa; }
+        .card-functions .bullet { background: #34d399; }
+        .card-infra .bullet { background: #60a5fa; }
+        .card-web .bullet { background: #f472b6; }
+
+        .item-name {
+            font-weight: 600;
+            color: #d1d5e0;
+        }
+        .item-detail {
+            color: #8890a0;
+            font-size: 0.85rem;
+        }
+
+        /* Coverage Section */
+        .coverage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .coverage-item {
+            background: #12162480;
+            border: 1px solid #1e2335;
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+        .coverage-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #d1d5e0;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .coverage-pct {
+            font-weight: 700;
+        }
+        .coverage-bar {
+            background: #1a1f30;
+            border-radius: 6px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .coverage-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s ease;
+        }
+        .coverage-fill.green { background: linear-gradient(90deg, #059669, #34d399); }
+        .coverage-fill.yellow { background: linear-gradient(90deg, #d97706, #fbbf24); }
+        .coverage-fill.blue { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+        .coverage-fill.purple { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+        .coverage-detail {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.4rem;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #12162480;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #1e2335;
+        }
+        .data-table thead {
+            background: #181d2e;
+        }
+        .data-table th {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #8890a0;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border-bottom: 1px solid #252a3a;
+        }
+        .data-table td {
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #1a1f30;
+        }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td {
+            background: #1a1f3040;
+        }
+        .data-table code {
+            background: #1e2335;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            color: #a78bfa;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+        .data-table .gsi {
+            color: #fbbf24;
+            font-size: 0.82rem;
+        }
+
+        /* Tier badges */
+        .tier-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+        .tier-testing {
+            background: #1e3a2f;
+            color: #34d399;
+            border: 1px solid #2d4a3e;
+        }
+        .tier-optimized {
+            background: #2a2518;
+            color: #fbbf24;
+            border: 1px solid #3a3528;
+        }
+        .tier-premium {
+            background: #2d1a3a;
+            color: #c084fc;
+            border: 1px solid #3d2a4a;
+        }
+
+        /* Tech Stack Pills */
+        .pill-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            border: 1px solid;
+            transition: transform 0.15s;
+        }
+        .pill:hover { transform: translateY(-1px); }
+        .pill-frontend { background: #1a1028; color: #f472b6; border-color: #2d1a3a; }
+        .pill-backend { background: #0f1f1a; color: #34d399; border-color: #1a2f28; }
+        .pill-ai { background: #1a1528; color: #a78bfa; border-color: #2a2040; }
+        .pill-infra { background: #101828; color: #60a5fa; border-color: #1a2838; }
+        .pill-testing { background: #1a1a10; color: #fbbf24; border-color: #2a2a18; }
+        .pill-security { background: #1f1018; color: #fb7185; border-color: #2f1a28; }
+
+        /* Auth Section */
+        .auth-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .auth-grid { grid-template-columns: 1fr; }
+        }
+        .auth-card {
+            background: #12162480;
+            border: 1px solid #1e2335;
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+        .auth-card h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+        }
+        .auth-card.users h4 { color: #34d399; }
+        .auth-card.admins h4 { color: #60a5fa; }
+        .auth-card.leadership h4 { color: #fbbf24; }
+        .auth-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .auth-card li {
+            font-size: 0.85rem;
+            padding: 0.25rem 0;
+            color: #8890a0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #4a5060;
+            font-size: 0.8rem;
+            border-top: 1px solid #1a1f30;
+            margin-top: 1rem;
+        }
+        .footer a {
+            color: #e8001c;
+            text-decoration: none;
+        }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <h1>Idea Fairy</h1>
+    <p>AI-Powered Idea Management &amp; Prioritization Platform</p>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-row">
+    <div class="stat-card stat-agents">
+        <span class="stat-number">2</span>
+        <span class="stat-label">AI Agents</span>
+    </div>
+    <div class="stat-card stat-functions">
+        <span class="stat-number">5</span>
+        <span class="stat-label">Lambda Functions</span>
+    </div>
+    <div class="stat-card stat-stacks">
+        <span class="stat-number">3</span>
+        <span class="stat-label">CDK Stacks</span>
+    </div>
+    <div class="stat-card stat-tables">
+        <span class="stat-number">4</span>
+        <span class="stat-label">DynamoDB Tables</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Architecture Cards -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#9672;</span> Architecture Components</div>
+        <div class="card-grid">
+
+            <!-- Agents -->
+            <div class="card card-agents">
+                <h3>AI Agents</h3>
+                <ul>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">idea_enrichment</div>
+                            <div class="item-detail">Strands agent in Lambda. Enriches plain-text pain points into structured ideas. Tools: <code>get_leadership_context()</code>, <code>save_enriched_idea()</code>. Invoked via Step Functions. Default model: Haiku 4.5.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">prioritization</div>
+                            <div class="item-detail">Strands agent in AgentCore with session isolation. Scores and re-ranks all active ideas against leadership KPIs. Tools: <code>get_all_active_ideas()</code>, <code>score_idea_alignment()</code>, <code>update_idea_scores()</code>, <code>submit_ranking_results()</code>. Model varies by tier: Haiku / Sonnet / Opus.</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Functions -->
+            <div class="card card-functions">
+                <h3>Lambda Functions</h3>
+                <ul>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">submit_idea</div>
+                            <div class="item-detail">Validates user input, creates an Ideas stub, starts the enrichment Step Functions workflow.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">get_comments</div>
+                            <div class="item-detail">Fetches IdeaComments with ownership enforcement. Users see only their own ideas' comments.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">update_idea</div>
+                            <div class="item-detail">Admin-only. Updates status, notes, timeline, and priority fields on Ideas.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">update_context</div>
+                            <div class="item-detail">Saves LeadershipContext (KPIs, weights, initiatives) and triggers the prioritization agent.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">notify</div>
+                            <div class="item-detail">SES email notifications triggered by DynamoDB Streams on idea status changes. Filters in-handler.</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Infrastructure -->
+            <div class="card card-infra">
+                <h3>CDK Stacks</h3>
+                <ul>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">database-stack</div>
+                            <div class="item-detail">Cognito User Pool + Identity Pool, 4 DynamoDB tables with GSIs, S3 hosting bucket, CloudFront distribution, CloudWatch alarms.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">functions-stack</div>
+                            <div class="item-detail">IAM roles, Lambda layers (shared + agent deps), all 5 Lambda functions + 2 agent handlers.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">workflows-stack</div>
+                            <div class="item-detail">Step Functions state machine for enrichment orchestration. Cognito identity pool role bindings for frontend direct-access.</div>
+                        </div>
+                    </li>
+                </ul>
+                <div class="item-detail" style="margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid #1e2335;">
+                    Deploy order: <code>database</code> &rarr; <code>functions</code> &rarr; <code>workflows</code>
+                </div>
+            </div>
+
+            <!-- Frontend -->
+            <div class="card card-web">
+                <h3>Frontend</h3>
+                <ul>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">SubmitIdea</div>
+                            <div class="item-detail">Pain point textarea with Bedrock streaming preview. Triggers enrichment workflow on submit.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">MyIdeas</div>
+                            <div class="item-detail">Personal dashboard showing user's submitted ideas, statuses, and enrichment results.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">AdminTable</div>
+                            <div class="item-detail">Cloudscape Table with <code>useCollection</code> sorting. Manage all ideas, update status/priority.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">LeadershipPortal</div>
+                            <div class="item-detail">KPI and initiative input, weight sliders for priority calibration. Saves to LeadershipContext.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">ScoringHistory</div>
+                            <div class="item-detail">Audit trail of prioritization runs. Shows scores, rankings, and model reasoning.</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="bullet"></span>
+                        <div>
+                            <div class="item-name">RunDemo</div>
+                            <div class="item-detail">Demo seeding modal for populating sample data during presentations.</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Coverage -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#9632;</span> Test Coverage</div>
+        <div class="coverage-grid">
+            <div class="coverage-item">
+                <div class="coverage-label">
+                    <span>Frontend (Vitest)</span>
+                    <span class="coverage-pct" style="color: #34d399;">80%</span>
+                </div>
+                <div class="coverage-bar">
+                    <div class="coverage-fill green" style="width: 80%;"></div>
+                </div>
+                <div class="coverage-detail">80% threshold for lines, branches, and functions</div>
+            </div>
+            <div class="coverage-item">
+                <div class="coverage-label">
+                    <span>Backend (pytest + moto)</span>
+                    <span class="coverage-pct" style="color: #34d399;">&#10003;</span>
+                </div>
+                <div class="coverage-bar">
+                    <div class="coverage-fill green" style="width: 85%;"></div>
+                </div>
+                <div class="coverage-detail">5 Lambda handlers, fully mocked AWS SDK</div>
+            </div>
+            <div class="coverage-item">
+                <div class="coverage-label">
+                    <span>Agents (pytest + moto)</span>
+                    <span class="coverage-pct" style="color: #a78bfa;">&#10003;</span>
+                </div>
+                <div class="coverage-bar">
+                    <div class="coverage-fill purple" style="width: 80%;"></div>
+                </div>
+                <div class="coverage-detail">2 Strands agents, Bedrock calls mocked</div>
+            </div>
+            <div class="coverage-item">
+                <div class="coverage-label">
+                    <span>E2E (Playwright)</span>
+                    <span class="coverage-pct" style="color: #60a5fa;">11 specs</span>
+                </div>
+                <div class="coverage-bar">
+                    <div class="coverage-fill blue" style="width: 75%;"></div>
+                </div>
+                <div class="coverage-detail">Chromium, auth + Bedrock stubs, baseURL :4173</div>
+            </div>
+            <div class="coverage-item">
+                <div class="coverage-label">
+                    <span>Infrastructure (Jest)</span>
+                    <span class="coverage-pct" style="color: #60a5fa;">&#10003;</span>
+                </div>
+                <div class="coverage-bar">
+                    <div class="coverage-fill blue" style="width: 70%;"></div>
+                </div>
+                <div class="coverage-detail">CDK synth validation + snapshot tests</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DynamoDB Tables -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#9686;</span> DynamoDB Tables</div>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Table</th>
+                        <th>Partition Key</th>
+                        <th>Sort Key</th>
+                        <th>GSIs</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>Ideas</code></td>
+                        <td><code>ideaId</code></td>
+                        <td>&mdash;</td>
+                        <td>
+                            <span class="gsi">SubmitterIndex</span> (<code>submitterId</code>, <code>createdAt</code>)<br>
+                            <span class="gsi">StatusIndex</span> (<code>status</code>, <code>createdAt</code>)
+                        </td>
+                        <td>Core table. priorityScore sorted client-side.</td>
+                    </tr>
+                    <tr>
+                        <td><code>LeadershipContext</code></td>
+                        <td><code>contextId</code></td>
+                        <td>&mdash;</td>
+                        <td>&mdash;</td>
+                        <td>Versioned entries + CONFIG pointer</td>
+                    </tr>
+                    <tr>
+                        <td><code>IdeaComments</code></td>
+                        <td><code>ideaId</code></td>
+                        <td><code>commentId</code> (ULID)</td>
+                        <td>&mdash;</td>
+                        <td>Ownership-enforced via caller role</td>
+                    </tr>
+                    <tr>
+                        <td><code>ScoringHistory</code></td>
+                        <td><code>runId</code></td>
+                        <td>&mdash;</td>
+                        <td>&mdash;</td>
+                        <td>TTL: 90 days auto-expiry</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Auth & Permissions -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#9670;</span> Cognito Groups &amp; Permissions</div>
+        <div class="auth-grid">
+            <div class="auth-card users">
+                <h4>users</h4>
+                <ul>
+                    <li>Submit ideas</li>
+                    <li>View own ideas + comments</li>
+                    <li>Invoke submit_idea, get_comments</li>
+                    <li>Bedrock InvokeModel (streaming)</li>
+                </ul>
+            </div>
+            <div class="auth-card admins">
+                <h4>admins</h4>
+                <ul>
+                    <li>Full Ideas/Comments/ScoringHistory R/W</li>
+                    <li>Invoke update_idea</li>
+                    <li>Manage statuses, notes, timelines</li>
+                    <li>Bedrock InvokeModel</li>
+                </ul>
+            </div>
+            <div class="auth-card leadership">
+                <h4>leadership</h4>
+                <ul>
+                    <li>Full LeadershipContext access</li>
+                    <li>Ideas + ScoringHistory read</li>
+                    <li>Invoke update_context</li>
+                    <li>Set KPIs, weights, initiatives</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deployment Tiers -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#9650;</span> Deployment Tiers</div>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tier</th>
+                        <th>Enrichment Model</th>
+                        <th>Prioritization Model</th>
+                        <th>Est. Monthly Cost</th>
+                        <th>Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="tier-badge tier-testing">testing</span></td>
+                        <td>Claude Haiku 4.5</td>
+                        <td>Claude Haiku 4.5</td>
+                        <td>~$1/mo</td>
+                        <td>Development and CI testing</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tier-badge tier-optimized">optimized</span></td>
+                        <td>Claude Haiku 4.5</td>
+                        <td>Claude Sonnet 4.5</td>
+                        <td>~$3/mo</td>
+                        <td>Cost-effective production</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tier-badge tier-premium">premium</span></td>
+                        <td>Claude Sonnet 4.5</td>
+                        <td>Claude Opus 4.5</td>
+                        <td>~$8/mo</td>
+                        <td>Maximum quality scoring</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="item-detail" style="margin-top: 0.75rem;">
+            Controlled via <code>deploymentTier</code> in <code>config.json</code>. Tier-specific deploys: <code>npm run deploy:testing</code> / <code>deploy:optimized</code> / <code>deploy:premium</code>
+        </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#9881;</span> Tech Stack</div>
+        <div class="pill-container">
+            <span class="pill pill-frontend">React 19</span>
+            <span class="pill pill-frontend">Vite 7</span>
+            <span class="pill pill-frontend">TypeScript 5.7</span>
+            <span class="pill pill-frontend">AWS Cloudscape</span>
+            <span class="pill pill-frontend">Amplify Authenticator</span>
+            <span class="pill pill-backend">Python 3.12+</span>
+            <span class="pill pill-backend">uv</span>
+            <span class="pill pill-backend">AWS Lambda</span>
+            <span class="pill pill-backend">Step Functions</span>
+            <span class="pill pill-backend">Lambda Powertools</span>
+            <span class="pill pill-ai">Strands SDK</span>
+            <span class="pill pill-ai">Amazon Bedrock</span>
+            <span class="pill pill-ai">Claude (Haiku / Sonnet / Opus)</span>
+            <span class="pill pill-ai">AgentCore</span>
+            <span class="pill pill-infra">CDK v2</span>
+            <span class="pill pill-infra">DynamoDB</span>
+            <span class="pill pill-infra">Cognito</span>
+            <span class="pill pill-infra">S3 + CloudFront</span>
+            <span class="pill pill-infra">SES</span>
+            <span class="pill pill-infra">DynamoDB Streams</span>
+            <span class="pill pill-testing">Vitest</span>
+            <span class="pill pill-testing">Playwright</span>
+            <span class="pill pill-testing">pytest + moto</span>
+            <span class="pill pill-testing">Jest</span>
+            <span class="pill pill-security">ruff</span>
+            <span class="pill pill-security">npm audit</span>
+            <span class="pill pill-security">pip-audit</span>
+            <span class="pill pill-security">CodeQL</span>
+        </div>
+    </div>
+
+    <!-- CI/CD -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#8635;</span> CI/CD Pipeline</div>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Stage</th>
+                        <th>Runtime</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>frontend</code></td>
+                        <td>Node 22</td>
+                        <td><code>npm ci</code>, <code>tsc --noEmit</code>, <code>vitest --coverage</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>backend</code></td>
+                        <td>uv + Python 3.12</td>
+                        <td><code>ruff check</code>, <code>pytest</code> (functions)</td>
+                    </tr>
+                    <tr>
+                        <td><code>agents</code></td>
+                        <td>uv + Python 3.12</td>
+                        <td><code>ruff check</code>, <code>pytest</code> (agents)</td>
+                    </tr>
+                    <tr>
+                        <td><code>infrastructure</code></td>
+                        <td>Node 22</td>
+                        <td><code>cdk synth</code>, Jest snapshot tests</td>
+                    </tr>
+                    <tr>
+                        <td><code>security</code></td>
+                        <td>Multi</td>
+                        <td><code>npm audit</code>, <code>pip-audit</code> (x2), CodeQL (JS + Python)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="item-detail" style="margin-top: 0.75rem;">
+            GitHub Actions on push/PR to <code>main</code>. Dependabot runs weekly (npm, pip, GitHub Actions — 5 max PRs each).
+        </div>
+    </div>
+
+    <!-- Key Architecture Decisions -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#9733;</span> Key Architecture Decisions</div>
+        <div class="card" style="border-top-color: #e8001c;">
+            <ul>
+                <li>
+                    <span class="bullet" style="background: #e8001c;"></span>
+                    <div>
+                        <div class="item-name">No API Gateway</div>
+                        <div class="item-detail">Frontend calls DynamoDB and Lambda directly via Cognito identity pool credentials. Reduces cost and latency.</div>
+                    </div>
+                </li>
+                <li>
+                    <span class="bullet" style="background: #e8001c;"></span>
+                    <div>
+                        <div class="item-name">Client-Side Sorting</div>
+                        <div class="item-detail"><code>priorityScore</code> is not a GSI sort key. Data fetched via StatusIndex, sorted client-side with Cloudscape <code>useCollection</code>.</div>
+                    </div>
+                </li>
+                <li>
+                    <span class="bullet" style="background: #e8001c;"></span>
+                    <div>
+                        <div class="item-name">Idempotent Enrichment</div>
+                        <div class="item-detail"><code>save_enriched_idea</code> uses <code>attribute_not_exists(enrichedAt)</code> condition to prevent duplicate enrichments.</div>
+                    </div>
+                </li>
+                <li>
+                    <span class="bullet" style="background: #e8001c;"></span>
+                    <div>
+                        <div class="item-name">Parallel Score Updates</div>
+                        <div class="item-detail"><code>update_idea_scores</code> uses <code>ThreadPoolExecutor</code> for parallel <code>UpdateItem</code> calls (BatchWriteItem doesn't support attribute updates).</div>
+                    </div>
+                </li>
+                <li>
+                    <span class="bullet" style="background: #e8001c;"></span>
+                    <div>
+                        <div class="item-name">Direct AgentCore Invocation</div>
+                        <div class="item-detail">Re-ranking skips Step Functions. Single AgentCore invocation with session isolation, no branching needed.</div>
+                    </div>
+                </li>
+                <li>
+                    <span class="bullet" style="background: #e8001c;"></span>
+                    <div>
+                        <div class="item-name">In-Handler Stream Filtering</div>
+                        <div class="item-detail">The <code>notify</code> Lambda filters status changes in-handler because DynamoDB Streams lack field-level filter patterns.</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    Generated on 2026-03-17 &nbsp;|&nbsp; <a href="https://github.com">Idea Fairy</a> &nbsp;|&nbsp; Dark mode by default, red accent (#e8001c)
+</div>
+
+</body>
+</html>

@@ -1,0 +1,2346 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`FunctionsStack snapshot 1`] = `
+{
+  "Outputs": {
+    "EnrichmentAgentFnName": {
+      "Export": {
+        "Name": "IF-EnrichmentAgentFn",
+      },
+      "Value": {
+        "Ref": "EnrichmentAgentFnF35A4EF1",
+      },
+    },
+    "GetCommentsFnName": {
+      "Export": {
+        "Name": "IF-GetCommentsFn",
+      },
+      "Value": {
+        "Ref": "GetCommentsFnF65E3AFB",
+      },
+    },
+    "SubmitIdeaFnName": {
+      "Export": {
+        "Name": "IF-SubmitIdeaFn",
+      },
+      "Value": {
+        "Ref": "SubmitIdeaFn8E76E65D",
+      },
+    },
+    "UpdateContextFnName": {
+      "Export": {
+        "Name": "IF-UpdateContextFn",
+      },
+      "Value": {
+        "Ref": "UpdateContextFn539B1BED",
+      },
+    },
+    "UpdateIdeaFnName": {
+      "Export": {
+        "Name": "IF-UpdateIdeaFn",
+      },
+      "Value": {
+        "Ref": "UpdateIdeaFnF0B0AB0F",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "AgentsLayer9FCB3D19": {
+      "Properties": {
+        "CompatibleArchitectures": [
+          "arm64",
+        ],
+        "CompatibleRuntimes": [
+          "python3.13",
+        ],
+        "Content": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "Idea Fairy strands-agents core",
+      },
+      "Type": "AWS::Lambda::LayerVersion",
+    },
+    "EnrichmentAgentDurationAlarmD6D270D8": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "P99 duration > 80% of timeout for ",
+              {
+                "Ref": "EnrichmentAgentFnF35A4EF1",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "EnrichmentAgentFnF35A4EF1",
+              },
+              "-P99Duration",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "EnrichmentAgentFnF35A4EF1",
+            },
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "ExtendedStatistic": "p99",
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Threshold": 96000,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "EnrichmentAgentErrorRateAlarm3A9122F4": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "Error rate > 5% for ",
+              {
+                "Ref": "EnrichmentAgentFnF35A4EF1",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "EnrichmentAgentFnF35A4EF1",
+              },
+              "-ErrorRate",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "errors / MAX([errors, invocations]) * 100",
+            "Id": "expr_1",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "EnrichmentAgentFnF35A4EF1",
+                    },
+                  },
+                ],
+                "MetricName": "Errors",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "invocations",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "EnrichmentAgentFnF35A4EF1",
+                    },
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "EnrichmentAgentFnF35A4EF1": {
+      "DependsOn": [
+        "EnrichmentRoleDefaultPolicyF1A6E726",
+        "EnrichmentRoleDC3E4361",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "Strands agent — enriches plain English pain points into structured ideas",
+        "Environment": {
+          "Variables": {
+            "COOLDOWN_MINUTES": "0",
+            "DEPLOYMENT_TIER": "testing",
+            "ENRICHMENT_MODEL": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+            "ENRICHMENT_WORKFLOW_ARN": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:states:",
+                  {
+                    "Ref": "AWS::Region",
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId",
+                  },
+                  ":stateMachine:IF-EnrichmentWorkflow",
+                ],
+              ],
+            },
+            "IDEAS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeasTable169A6D0C2F5D3570",
+            },
+            "IDEA_COMMENTS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeaCommentsTableF56E4186A9391F3E",
+            },
+            "LEADERSHIP_CONTEXT_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefLeadershipContextTableF0EB1DFDD6FD9C4A",
+            },
+            "MAX_DESCRIPTION_LENGTH": "2000",
+            "POWERTOOLS_METRICS_NAMESPACE": "IdeaFairy",
+            "POWERTOOLS_SERVICE_NAME": "idea-fairy",
+            "SCORING_HISTORY_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefScoringHistoryTable7043A2AA1FA88C6A",
+            },
+            "SES_FROM_EMAIL": "noreply@ideafairy.dev",
+          },
+        },
+        "FunctionName": "IF-EnrichmentAgent",
+        "Handler": "handler.handler",
+        "Layers": [
+          {
+            "Ref": "SharedLayer27DFABF0",
+          },
+          {
+            "Ref": "AgentsLayer9FCB3D19",
+          },
+        ],
+        "MemorySize": 512,
+        "Role": {
+          "Fn::GetAtt": [
+            "EnrichmentRoleDC3E4361",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.13",
+        "Timeout": 120,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "EnrichmentAgentFnLogRetention26B049A6": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "EnrichmentAgentFnF35A4EF1",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 7,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "EnrichmentRoleDC3E4361": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "EnrichmentRoleDefaultPolicyF1A6E726": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttLeadershipContextTableF0EB1DFDArn927DFF17",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttLeadershipContextTableF0EB1DFDArn927DFF17",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttScoringHistoryTable7043A2AAArn1C9D9DE6",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttScoringHistoryTable7043A2AAArn1C9D9DE6",
+              },
+            },
+            {
+              "Action": [
+                "bedrock:InvokeModel",
+                "bedrock:InvokeModelWithResponseStream",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:bedrock:*::foundation-model/anthropic.claude-*-4-*",
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:aws:bedrock:*:",
+                      {
+                        "Ref": "AWS::AccountId",
+                      },
+                      ":inference-profile/us.anthropic.claude-*-4-*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "EnrichmentRoleDefaultPolicyF1A6E726",
+        "Roles": [
+          {
+            "Ref": "EnrichmentRoleDC3E4361",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "GetCommentsDurationAlarm86696346": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "P99 duration > 80% of timeout for ",
+              {
+                "Ref": "GetCommentsFnF65E3AFB",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "GetCommentsFnF65E3AFB",
+              },
+              "-P99Duration",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "GetCommentsFnF65E3AFB",
+            },
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "ExtendedStatistic": "p99",
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Threshold": 24000,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "GetCommentsErrorRateAlarmEA368475": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "Error rate > 5% for ",
+              {
+                "Ref": "GetCommentsFnF65E3AFB",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "GetCommentsFnF65E3AFB",
+              },
+              "-ErrorRate",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "errors / MAX([errors, invocations]) * 100",
+            "Id": "expr_1",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "GetCommentsFnF65E3AFB",
+                    },
+                  },
+                ],
+                "MetricName": "Errors",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "invocations",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "GetCommentsFnF65E3AFB",
+                    },
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "GetCommentsFnF65E3AFB": {
+      "DependsOn": [
+        "LambdaRoleDefaultPolicy75625A82",
+        "LambdaRole3A44B857",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "Ownership-enforced comment read/write for users",
+        "Environment": {
+          "Variables": {
+            "COOLDOWN_MINUTES": "0",
+            "DEPLOYMENT_TIER": "testing",
+            "ENRICHMENT_WORKFLOW_ARN": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:states:",
+                  {
+                    "Ref": "AWS::Region",
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId",
+                  },
+                  ":stateMachine:IF-EnrichmentWorkflow",
+                ],
+              ],
+            },
+            "IDEAS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeasTable169A6D0C2F5D3570",
+            },
+            "IDEA_COMMENTS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeaCommentsTableF56E4186A9391F3E",
+            },
+            "LEADERSHIP_CONTEXT_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefLeadershipContextTableF0EB1DFDD6FD9C4A",
+            },
+            "MAX_DESCRIPTION_LENGTH": "2000",
+            "POWERTOOLS_METRICS_NAMESPACE": "IdeaFairy",
+            "POWERTOOLS_SERVICE_NAME": "idea-fairy",
+            "SCORING_HISTORY_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefScoringHistoryTable7043A2AA1FA88C6A",
+            },
+            "SES_FROM_EMAIL": "noreply@ideafairy.dev",
+          },
+        },
+        "FunctionName": "IF-GetComments",
+        "Handler": "handler.handler",
+        "Layers": [
+          {
+            "Ref": "SharedLayer27DFABF0",
+          },
+        ],
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole3A44B857",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.13",
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "GetCommentsFnLogRetention135691A7": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "GetCommentsFnF65E3AFB",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 7,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "LambdaRole3A44B857": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "LambdaRoleDefaultPolicy75625A82": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttLeadershipContextTableF0EB1DFDArn927DFF17",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttLeadershipContextTableF0EB1DFDArn927DFF17",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeaCommentsTableF56E4186Arn14C818E0",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeaCommentsTableF56E4186Arn14C818E0",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttScoringHistoryTable7043A2AAArn1C9D9DE6",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttScoringHistoryTable7043A2AAArn1C9D9DE6",
+              },
+            },
+            {
+              "Action": [
+                "ses:SendEmail",
+                "ses:SendRawEmail",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:ses:",
+                    {
+                      "Ref": "AWS::Region",
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":identity/noreply@ideafairy.dev",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+                "dynamodb:DescribeStream",
+                "dynamodb:ListStreams",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CStreamArnFA10FE36",
+              },
+            },
+            {
+              "Action": "states:StartExecution",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:states:",
+                    {
+                      "Ref": "AWS::Region",
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":stateMachine:IF-EnrichmentWorkflow",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:aws:lambda:",
+                    {
+                      "Ref": "AWS::Region",
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId",
+                    },
+                    ":function:IF-PrioritizationAgent",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": [
+                "sqs:SendMessage",
+                "sqs:GetQueueAttributes",
+                "sqs:GetQueueUrl",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "NotifyDLQBCF14522",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": "dynamodb:ListStreams",
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "dynamodb:DescribeStream",
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CStreamArnFA10FE36",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "LambdaRoleDefaultPolicy75625A82",
+        "Roles": [
+          {
+            "Ref": "LambdaRole3A44B857",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A": {
+      "DependsOn": [
+        "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+        "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs22.x",
+        "Timeout": 900,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "logs:PutRetentionPolicy",
+                "logs:DeleteRetentionPolicy",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+        "Roles": [
+          {
+            "Ref": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "NotifyDLQAlarm988A2B01": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": "Failed notification events in DLQ",
+        "AlarmName": "IF-Notify-DLQ-Messages",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": [
+                "NotifyDLQBCF14522",
+                "QueueName",
+              ],
+            },
+          },
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Namespace": "AWS/SQS",
+        "Period": 300,
+        "Statistic": "Maximum",
+        "Threshold": 0,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "NotifyDLQBCF14522": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "QueueName": "IF-Notify-DLQ",
+        "SqsManagedSseEnabled": true,
+      },
+      "Type": "AWS::SQS::Queue",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "NotifyDurationAlarm00F1D177": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "P99 duration > 80% of timeout for ",
+              {
+                "Ref": "NotifyFn73D5825E",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "NotifyFn73D5825E",
+              },
+              "-P99Duration",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "NotifyFn73D5825E",
+            },
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "ExtendedStatistic": "p99",
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Threshold": 24000,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "NotifyErrorRateAlarm01BA272D": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "Error rate > 5% for ",
+              {
+                "Ref": "NotifyFn73D5825E",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "NotifyFn73D5825E",
+              },
+              "-ErrorRate",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "errors / MAX([errors, invocations]) * 100",
+            "Id": "expr_1",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "NotifyFn73D5825E",
+                    },
+                  },
+                ],
+                "MetricName": "Errors",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "invocations",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "NotifyFn73D5825E",
+                    },
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "NotifyFn73D5825E": {
+      "DependsOn": [
+        "LambdaRoleDefaultPolicy75625A82",
+        "LambdaRole3A44B857",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "SES notifications triggered by DynamoDB Streams on Ideas table",
+        "Environment": {
+          "Variables": {
+            "COOLDOWN_MINUTES": "0",
+            "DEPLOYMENT_TIER": "testing",
+            "ENRICHMENT_WORKFLOW_ARN": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:states:",
+                  {
+                    "Ref": "AWS::Region",
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId",
+                  },
+                  ":stateMachine:IF-EnrichmentWorkflow",
+                ],
+              ],
+            },
+            "IDEAS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeasTable169A6D0C2F5D3570",
+            },
+            "IDEA_COMMENTS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeaCommentsTableF56E4186A9391F3E",
+            },
+            "LEADERSHIP_CONTEXT_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefLeadershipContextTableF0EB1DFDD6FD9C4A",
+            },
+            "MAX_DESCRIPTION_LENGTH": "2000",
+            "POWERTOOLS_METRICS_NAMESPACE": "IdeaFairy",
+            "POWERTOOLS_SERVICE_NAME": "idea-fairy",
+            "SCORING_HISTORY_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefScoringHistoryTable7043A2AA1FA88C6A",
+            },
+            "SES_FROM_EMAIL": "noreply@ideafairy.dev",
+          },
+        },
+        "FunctionName": "IF-Notify",
+        "Handler": "handler.handler",
+        "Layers": [
+          {
+            "Ref": "SharedLayer27DFABF0",
+          },
+        ],
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole3A44B857",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.13",
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "NotifyFnDynamoDBEventSourceTestDatabaseIdeasTable55AF1E0EBA22A1B1": {
+      "Properties": {
+        "BatchSize": 10,
+        "BisectBatchOnFunctionError": true,
+        "DestinationConfig": {
+          "OnFailure": {
+            "Destination": {
+              "Fn::GetAtt": [
+                "NotifyDLQBCF14522",
+                "Arn",
+              ],
+            },
+          },
+        },
+        "EventSourceArn": {
+          "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CStreamArnFA10FE36",
+        },
+        "FunctionName": {
+          "Ref": "NotifyFn73D5825E",
+        },
+        "MaximumRetryAttempts": 2,
+        "StartingPosition": "LATEST",
+      },
+      "Type": "AWS::Lambda::EventSourceMapping",
+    },
+    "NotifyFnLogRetentionBD9C0E2F": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "NotifyFn73D5825E",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 7,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "PrioritizationAgentDurationAlarmC7F87E41": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "P99 duration > 80% of timeout for ",
+              {
+                "Ref": "PrioritizationAgentFnE4BA5D76",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "PrioritizationAgentFnE4BA5D76",
+              },
+              "-P99Duration",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "PrioritizationAgentFnE4BA5D76",
+            },
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "ExtendedStatistic": "p99",
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Threshold": 240000,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "PrioritizationAgentErrorRateAlarmA1F4138C": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "Error rate > 5% for ",
+              {
+                "Ref": "PrioritizationAgentFnE4BA5D76",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "PrioritizationAgentFnE4BA5D76",
+              },
+              "-ErrorRate",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "errors / MAX([errors, invocations]) * 100",
+            "Id": "expr_1",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "PrioritizationAgentFnE4BA5D76",
+                    },
+                  },
+                ],
+                "MetricName": "Errors",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "invocations",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "PrioritizationAgentFnE4BA5D76",
+                    },
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "PrioritizationAgentFnE4BA5D76": {
+      "DependsOn": [
+        "EnrichmentRoleDefaultPolicyF1A6E726",
+        "EnrichmentRoleDC3E4361",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "Strands agent — scores and ranks all active ideas against leadership context",
+        "Environment": {
+          "Variables": {
+            "COOLDOWN_MINUTES": "0",
+            "DEPLOYMENT_TIER": "testing",
+            "ENRICHMENT_WORKFLOW_ARN": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:states:",
+                  {
+                    "Ref": "AWS::Region",
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId",
+                  },
+                  ":stateMachine:IF-EnrichmentWorkflow",
+                ],
+              ],
+            },
+            "IDEAS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeasTable169A6D0C2F5D3570",
+            },
+            "IDEA_COMMENTS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeaCommentsTableF56E4186A9391F3E",
+            },
+            "LEADERSHIP_CONTEXT_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefLeadershipContextTableF0EB1DFDD6FD9C4A",
+            },
+            "MAX_DESCRIPTION_LENGTH": "2000",
+            "POWERTOOLS_METRICS_NAMESPACE": "IdeaFairy",
+            "POWERTOOLS_SERVICE_NAME": "idea-fairy",
+            "PRIORITIZATION_MODEL": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+            "SCORING_HISTORY_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefScoringHistoryTable7043A2AA1FA88C6A",
+            },
+            "SES_FROM_EMAIL": "noreply@ideafairy.dev",
+          },
+        },
+        "FunctionName": "IF-PrioritizationAgent",
+        "Handler": "handler.handler",
+        "Layers": [
+          {
+            "Ref": "SharedLayer27DFABF0",
+          },
+          {
+            "Ref": "AgentsLayer9FCB3D19",
+          },
+        ],
+        "MemorySize": 512,
+        "Role": {
+          "Fn::GetAtt": [
+            "EnrichmentRoleDC3E4361",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.13",
+        "Timeout": 300,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "PrioritizationAgentFnLogRetentionD87870B0": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "PrioritizationAgentFnE4BA5D76",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 7,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "SharedLayer27DFABF0": {
+      "Properties": {
+        "CompatibleArchitectures": [
+          "arm64",
+        ],
+        "CompatibleRuntimes": [
+          "python3.13",
+        ],
+        "Content": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "Idea Fairy shared utilities — pydantic-settings, powertools, xray",
+      },
+      "Type": "AWS::Lambda::LayerVersion",
+    },
+    "SubmitIdeaDurationAlarm0E89A9E6": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "P99 duration > 80% of timeout for ",
+              {
+                "Ref": "SubmitIdeaFn8E76E65D",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "SubmitIdeaFn8E76E65D",
+              },
+              "-P99Duration",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "SubmitIdeaFn8E76E65D",
+            },
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "ExtendedStatistic": "p99",
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Threshold": 24000,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "SubmitIdeaErrorRateAlarm433687A5": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "Error rate > 5% for ",
+              {
+                "Ref": "SubmitIdeaFn8E76E65D",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "SubmitIdeaFn8E76E65D",
+              },
+              "-ErrorRate",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "errors / MAX([errors, invocations]) * 100",
+            "Id": "expr_1",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "SubmitIdeaFn8E76E65D",
+                    },
+                  },
+                ],
+                "MetricName": "Errors",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "invocations",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "SubmitIdeaFn8E76E65D",
+                    },
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "SubmitIdeaFn8E76E65D": {
+      "DependsOn": [
+        "LambdaRoleDefaultPolicy75625A82",
+        "LambdaRole3A44B857",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "Validate + rate-limit input, create stub Ideas item, start enrichment SFN",
+        "Environment": {
+          "Variables": {
+            "COOLDOWN_MINUTES": "0",
+            "DEPLOYMENT_TIER": "testing",
+            "ENRICHMENT_WORKFLOW_ARN": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:states:",
+                  {
+                    "Ref": "AWS::Region",
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId",
+                  },
+                  ":stateMachine:IF-EnrichmentWorkflow",
+                ],
+              ],
+            },
+            "IDEAS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeasTable169A6D0C2F5D3570",
+            },
+            "IDEA_COMMENTS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeaCommentsTableF56E4186A9391F3E",
+            },
+            "LEADERSHIP_CONTEXT_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefLeadershipContextTableF0EB1DFDD6FD9C4A",
+            },
+            "MAX_DESCRIPTION_LENGTH": "2000",
+            "POWERTOOLS_METRICS_NAMESPACE": "IdeaFairy",
+            "POWERTOOLS_SERVICE_NAME": "idea-fairy",
+            "SCORING_HISTORY_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefScoringHistoryTable7043A2AA1FA88C6A",
+            },
+            "SES_FROM_EMAIL": "noreply@ideafairy.dev",
+          },
+        },
+        "FunctionName": "IF-SubmitIdea",
+        "Handler": "handler.handler",
+        "Layers": [
+          {
+            "Ref": "SharedLayer27DFABF0",
+          },
+        ],
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole3A44B857",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.13",
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "SubmitIdeaFnLogRetention440DF696": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "SubmitIdeaFn8E76E65D",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 7,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "UpdateContextDurationAlarm002FEC29": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "P99 duration > 80% of timeout for ",
+              {
+                "Ref": "UpdateContextFn539B1BED",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "UpdateContextFn539B1BED",
+              },
+              "-P99Duration",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "UpdateContextFn539B1BED",
+            },
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "ExtendedStatistic": "p99",
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Threshold": 48000,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "UpdateContextErrorRateAlarm23D9E2BF": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "Error rate > 5% for ",
+              {
+                "Ref": "UpdateContextFn539B1BED",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "UpdateContextFn539B1BED",
+              },
+              "-ErrorRate",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "errors / MAX([errors, invocations]) * 100",
+            "Id": "expr_1",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "UpdateContextFn539B1BED",
+                    },
+                  },
+                ],
+                "MetricName": "Errors",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "invocations",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "UpdateContextFn539B1BED",
+                    },
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "UpdateContextFn539B1BED": {
+      "DependsOn": [
+        "LambdaRoleDefaultPolicy75625A82",
+        "LambdaRole3A44B857",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "Save leadership context + update CONFIG pointer + invoke prioritization re-rank",
+        "Environment": {
+          "Variables": {
+            "COOLDOWN_MINUTES": "0",
+            "DEPLOYMENT_TIER": "testing",
+            "ENRICHMENT_WORKFLOW_ARN": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:states:",
+                  {
+                    "Ref": "AWS::Region",
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId",
+                  },
+                  ":stateMachine:IF-EnrichmentWorkflow",
+                ],
+              ],
+            },
+            "IDEAS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeasTable169A6D0C2F5D3570",
+            },
+            "IDEA_COMMENTS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeaCommentsTableF56E4186A9391F3E",
+            },
+            "LEADERSHIP_CONTEXT_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefLeadershipContextTableF0EB1DFDD6FD9C4A",
+            },
+            "MAX_DESCRIPTION_LENGTH": "2000",
+            "POWERTOOLS_METRICS_NAMESPACE": "IdeaFairy",
+            "POWERTOOLS_SERVICE_NAME": "idea-fairy",
+            "PRIORITIZATION_FUNCTION_NAME": "IF-PrioritizationAgent",
+            "SCORING_HISTORY_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefScoringHistoryTable7043A2AA1FA88C6A",
+            },
+            "SES_FROM_EMAIL": "noreply@ideafairy.dev",
+          },
+        },
+        "FunctionName": "IF-UpdateContext",
+        "Handler": "handler.handler",
+        "Layers": [
+          {
+            "Ref": "SharedLayer27DFABF0",
+          },
+        ],
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole3A44B857",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.13",
+        "Timeout": 60,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "UpdateContextFnLogRetention14E4F63F": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "UpdateContextFn539B1BED",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 7,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+    "UpdateIdeaDurationAlarm8FF2B421": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "P99 duration > 80% of timeout for ",
+              {
+                "Ref": "UpdateIdeaFnF0B0AB0F",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "UpdateIdeaFnF0B0AB0F",
+              },
+              "-P99Duration",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "UpdateIdeaFnF0B0AB0F",
+            },
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "ExtendedStatistic": "p99",
+        "MetricName": "Duration",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Threshold": 24000,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "UpdateIdeaErrorRateAlarm0EF08E7D": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": {
+          "Fn::Join": [
+            "",
+            [
+              "Error rate > 5% for ",
+              {
+                "Ref": "UpdateIdeaFnF0B0AB0F",
+              },
+            ],
+          ],
+        },
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              "IF-",
+              {
+                "Ref": "UpdateIdeaFnF0B0AB0F",
+              },
+              "-ErrorRate",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "errors / MAX([errors, invocations]) * 100",
+            "Id": "expr_1",
+            "ReturnData": true,
+          },
+          {
+            "Id": "errors",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "UpdateIdeaFnF0B0AB0F",
+                    },
+                  },
+                ],
+                "MetricName": "Errors",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "invocations",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "FunctionName",
+                    "Value": {
+                      "Ref": "UpdateIdeaFnF0B0AB0F",
+                    },
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Lambda",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "Threshold": 5,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "UpdateIdeaFnF0B0AB0F": {
+      "DependsOn": [
+        "LambdaRoleDefaultPolicy75625A82",
+        "LambdaRole3A44B857",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-\${AWS::AccountId}-\${AWS::Region}",
+          },
+          "S3Key": "NORMALIZED_ASSET_HASH.zip",
+        },
+        "Description": "Admin status / notes / timeline / priority override updates",
+        "Environment": {
+          "Variables": {
+            "COOLDOWN_MINUTES": "0",
+            "DEPLOYMENT_TIER": "testing",
+            "ENRICHMENT_WORKFLOW_ARN": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:aws:states:",
+                  {
+                    "Ref": "AWS::Region",
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId",
+                  },
+                  ":stateMachine:IF-EnrichmentWorkflow",
+                ],
+              ],
+            },
+            "IDEAS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeasTable169A6D0C2F5D3570",
+            },
+            "IDEA_COMMENTS_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdeaCommentsTableF56E4186A9391F3E",
+            },
+            "LEADERSHIP_CONTEXT_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefLeadershipContextTableF0EB1DFDD6FD9C4A",
+            },
+            "MAX_DESCRIPTION_LENGTH": "2000",
+            "POWERTOOLS_METRICS_NAMESPACE": "IdeaFairy",
+            "POWERTOOLS_SERVICE_NAME": "idea-fairy",
+            "SCORING_HISTORY_TABLE": {
+              "Fn::ImportValue": "TestDatabase:ExportsOutputRefScoringHistoryTable7043A2AA1FA88C6A",
+            },
+            "SES_FROM_EMAIL": "noreply@ideafairy.dev",
+          },
+        },
+        "FunctionName": "IF-UpdateIdea",
+        "Handler": "handler.handler",
+        "Layers": [
+          {
+            "Ref": "SharedLayer27DFABF0",
+          },
+        ],
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "LambdaRole3A44B857",
+            "Arn",
+          ],
+        },
+        "Runtime": "python3.13",
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "UpdateIdeaFnLogRetentionF7E2358D": {
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Join": [
+            "",
+            [
+              "/aws/lambda/",
+              {
+                "Ref": "UpdateIdeaFnF0B0AB0F",
+              },
+            ],
+          ],
+        },
+        "RetentionInDays": 7,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "Custom::LogRetention",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

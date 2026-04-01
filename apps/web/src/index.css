@@ -1,0 +1,314 @@
+/* ── IF Design Tokens ────────────────────────────────────────────── */
+:root {
+  --if-bg-primary: #0f1419;
+  --if-bg-secondary: #1e2228;
+  --if-bg-surface: #16191f;
+  --if-bg-elevated: #1a2332;
+  --if-border: #414d5c;
+  --if-border-light: #2d3139;
+  --if-text-primary: #e8eaed;
+  --if-text-secondary: #b4b8bf;
+  --if-text-muted: #8c8c8c;
+  --if-accent: #0972d3;
+  --if-danger: #e8001c;
+  --if-success: #29a368;
+  --if-warning: #f89256;
+}
+
+body.if-light {
+  --if-bg-primary: #f9fafb;
+  --if-bg-secondary: #ffffff;
+  --if-bg-surface: #ffffff;
+  --if-bg-elevated: #f2f3f3;
+  --if-border: #d1d5db;
+  --if-border-light: #e5e7eb;
+  --if-text-primary: #0f141a;
+  --if-text-secondary: #5f6b7a;
+  --if-text-muted: #687078;
+  --if-accent: #0972d3;
+  --if-danger: #d91515;
+  --if-success: #037f0c;
+  --if-warning: #d97706;
+}
+
+/* ── Amplify Authenticator — dark mode + red accent ──────────────── */
+[data-amplify-authenticator] {
+  --amplify-colors-brand-primary-10: #fff1f1;
+  --amplify-colors-brand-primary-20: #ffe0e0;
+  --amplify-colors-brand-primary-40: #ff9a9a;
+  --amplify-colors-brand-primary-60: #ff5c5c;
+  --amplify-colors-brand-primary-80: #e8001c;
+  --amplify-colors-brand-primary-90: #cc0018;
+  --amplify-colors-brand-primary-100: #a80014;
+  --amplify-colors-background-primary: #0f1419;
+  --amplify-colors-background-secondary: #16191f;
+  --amplify-colors-font-primary: #e8eaed;
+  --amplify-colors-font-secondary: #b4b8bf;
+  --amplify-colors-border-primary: #414d5c;
+  --amplify-colors-border-secondary: #2d3139;
+  --amplify-components-authenticator-router-background-color: #16191f;
+  --amplify-components-authenticator-router-border-color: #2d3139;
+  --amplify-components-button-primary-background-color: #e8001c;
+  --amplify-components-button-primary-hover-background-color: #cc0018;
+  --amplify-components-button-link-color: #ff5c5c;
+  --amplify-components-fieldcontrol-border-color: #414d5c;
+  --amplify-components-fieldcontrol-color: #e8eaed;
+  --amplify-components-fieldcontrol-focus-border-color: #e8001c;
+  --amplify-components-tabs-item-active-border-color: #e8001c;
+  --amplify-components-tabs-item-active-color: #e8001c;
+  --amplify-components-tabs-item-color: #b4b8bf;
+  --amplify-components-tabs-item-hover-color: #ff5c5c;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0f1419;
+}
+
+[data-amplify-authenticator] [data-amplify-router] {
+  background-color: #16191f;
+  border: 1px solid #2d3139;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+[data-amplify-authenticator] input {
+  background-color: #1e2228 !important;
+  color: #e8eaed !important;
+  border-color: #414d5c !important;
+}
+
+[data-amplify-authenticator] input:focus {
+  border-color: #e8001c !important;
+  box-shadow: 0 0 0 2px rgba(232, 0, 28, 0.2) !important;
+}
+
+[data-amplify-authenticator] label {
+  color: #b4b8bf !important;
+}
+
+[data-amplify-authenticator] .amplify-heading {
+  color: #e8eaed !important;
+}
+
+[data-amplify-authenticator] .amplify-text {
+  color: #b4b8bf !important;
+}
+
+[data-amplify-authenticator] [data-amplify-footer] {
+  color: #b4b8bf;
+}
+
+/* ── Red accent Cloudscape theme ──────────────────────────────────
+   Override Cloudscape's primary color scale to red everywhere.
+   Matches portfolio-wide dark mode + red accent standard.
+─────────────────────────────────────────────────────────────────── */
+html body {
+  --color-primary-50-1y05xv: #fff1f1 !important;
+  --color-primary-100-f62fz9: #ffe0e0 !important;
+  --color-primary-200-vubr4w: #ffc5c5 !important;
+  --color-primary-300-5q65ox: #ff9a9a !important;
+  --color-primary-400-n8h4bx: #ff5c5c !important;
+  --color-primary-500-q9c16y: #e8001c !important;
+  --color-primary-600-1lcy1k: #cc0018 !important;
+  --color-primary-700-n6k121: #a80014 !important;
+  --color-primary-800-j9rj38: #8a0010 !important;
+  --color-primary-900-a5kqrr: #6b000c !important;
+}
+
+/* Fix TopNavigation title truncation */
+[class*="awsui_identity"] {
+  overflow: visible !important;
+  max-width: none !important;
+  min-width: 200px !important;
+}
+[class*="awsui_identity"] [class*="awsui_title"] {
+  overflow: visible !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+}
+[class*="awsui_identity"] a {
+  overflow: visible !important;
+  max-width: none !important;
+}
+
+/* ── TopNavigation light mode fix ─────────────────────────────────
+   In light mode, reset the nav bar to white with dark text.
+─────────────────────────────────────────────────────────────────── */
+body.if-light .awsui-context-top-navigation {
+  --color-background-container-content-6u8rvp: #ffffff !important;
+  --color-background-container-header-gs3mbe: #ffffff !important;
+  --color-text-body-default-vvtq8u: #0f141a !important;
+  --color-text-interactive-default-ugh9wp: #0f141a !important;
+  --color-text-interactive-hover-6naf7i: #0f141a !important;
+  --color-text-interactive-inverted-default-xlc0d5: #0f141a !important;
+  --color-text-interactive-inverted-hover-65rnp7: #0f141a !important;
+  --color-border-divider-default-nr68jt: #d1d5db !important;
+  --color-background-button-normal-default-7f99mv: transparent !important;
+  --color-background-button-normal-hover-53op9s: #f2f3f3 !important;
+  --color-background-button-normal-active-5imwxd: #e9ebed !important;
+}
+
+body.if-light [class*="awsui_top-navigation"] {
+  background: #ffffff !important;
+  border-block-end-color: #d1d5db !important;
+}
+
+body.if-light [class*="awsui_top-navigation"] [class*="awsui_title"],
+body.if-light [class*="awsui_top-navigation"] [class*="awsui_identity-link"],
+body.if-light [class*="awsui_top-navigation"] a,
+body.if-light [class*="awsui_top-navigation"] button,
+body.if-light [class*="awsui_top-navigation"] [class*="awsui_text"],
+body.if-light [class*="awsui_top-navigation"] [class*="awsui_utility-link-icon"] {
+  color: #0f141a !important;
+}
+
+/* ── Light mode Authenticator polish ──────────────────────────────── */
+body.if-light [data-amplify-authenticator] {
+  --amplify-colors-background-primary: var(--if-bg-primary);
+  --amplify-colors-background-secondary: var(--if-bg-secondary);
+  --amplify-colors-font-primary: var(--if-text-primary);
+  --amplify-colors-font-secondary: var(--if-text-secondary);
+  --amplify-components-authenticator-router-background-color: var(--if-bg-secondary);
+  --amplify-components-authenticator-router-border-color: var(--if-border-light);
+  --amplify-components-fieldcontrol-border-color: var(--if-border);
+  --amplify-components-fieldcontrol-color: var(--if-text-primary);
+  background-color: var(--if-bg-primary);
+}
+body.if-light [data-amplify-authenticator] [data-amplify-router] {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+body.if-light [data-amplify-authenticator] input {
+  background-color: #f9fafb !important;
+  color: var(--if-text-primary) !important;
+  border-color: var(--if-border) !important;
+}
+
+/* ── Empty state illustrations ───────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  gap: 16px;
+}
+.empty-state-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  opacity: 0.6;
+}
+body:not(.if-light) .empty-state-icon { background: rgba(255,255,255,0.05); }
+body.if-light .empty-state-icon { background: rgba(0,0,0,0.04); }
+.empty-state-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+.empty-state-description {
+  font-size: 13px;
+  opacity: 0.7;
+  max-width: 360px;
+  line-height: 1.5;
+}
+
+/* ── Toast container ─────────────────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  z-index: 9999;
+  max-width: 420px;
+  width: 100%;
+  pointer-events: none;
+}
+.toast-container > * {
+  pointer-events: auto;
+}
+
+/* ── Keyboard shortcut hints ─────────────────────────────────────── */
+.kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+body:not(.if-light) .kbd { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #b4b8bf; }
+body.if-light .kbd { background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.12); color: #5f6b7a; }
+
+/* ── Markdown rendering (AdminTable) ─────────────────────────────── */
+.chat-markdown {
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+.chat-markdown p { margin: 0 0 8px 0; }
+.chat-markdown p:last-child { margin-bottom: 0; }
+.chat-markdown strong { font-weight: 700; }
+.chat-markdown ul, .chat-markdown ol { margin: 4px 0 8px 0; padding-left: 20px; }
+.chat-markdown li { margin: 2px 0; }
+.chat-markdown code {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+body:not(.if-light) .chat-markdown code { background: rgba(255,255,255,0.08); }
+body.if-light .chat-markdown code { background: rgba(0,0,0,0.07); }
+.chat-markdown pre {
+  border-radius: 8px;
+  padding: 12px;
+  margin: 8px 0;
+  overflow-x: auto;
+}
+body:not(.if-light) .chat-markdown pre { background: rgba(255,255,255,0.06); }
+body.if-light .chat-markdown pre { background: rgba(0,0,0,0.05); }
+.chat-markdown pre code { background: none; padding: 0; }
+.chat-markdown table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+.chat-markdown th, .chat-markdown td { padding: 6px 10px; text-align: left; font-size: 13px; }
+body:not(.if-light) .chat-markdown th, body:not(.if-light) .chat-markdown td { border: 1px solid rgba(255,255,255,0.15); }
+body.if-light .chat-markdown th, body.if-light .chat-markdown td { border: 1px solid rgba(0,0,0,0.15); }
+body:not(.if-light) .chat-markdown th { font-weight: 700; background: rgba(255,255,255,0.05); }
+body.if-light .chat-markdown th { font-weight: 700; background: rgba(0,0,0,0.04); }
+.chat-markdown hr { border: none; margin: 12px 0; }
+body:not(.if-light) .chat-markdown hr { border-top: 1px solid rgba(255,255,255,0.15); }
+body.if-light .chat-markdown hr { border-top: 1px solid rgba(0,0,0,0.15); }
+
+/* Smooth theme transitions */
+.theme-transitioning,
+.theme-transitioning * {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+}
+
+/* ── Mobile responsive ─────────────────────────────────────────── */
+html, body, #root {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  [class*="awsui_column-layout"] {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  [class*="awsui_split-panel"] {
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  [class*="awsui_identity"] [class*="awsui_title"] {
+    font-size: 14px !important;
+  }
+  [class*="awsui_identity"] {
+    min-width: 120px !important;
+  }
+}

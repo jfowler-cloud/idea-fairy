@@ -1,0 +1,812 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`WorkflowsStack snapshot 1`] = `
+{
+  "Outputs": {
+    "EnrichmentWorkflowArn": {
+      "Export": {
+        "Name": "IF-EnrichmentWorkflowArn",
+      },
+      "Value": {
+        "Ref": "EnrichmentWorkflow3736C586",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "AdminsRole9D629CC3": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "ForAnyValue:StringLike": {
+                  "cognito-identity.amazonaws.com:amr": "authenticated",
+                },
+                "StringEquals": {
+                  "cognito-identity.amazonaws.com:aud": {
+                    "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdentityPoolF5C140BA",
+                  },
+                },
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "cognito-identity.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "AdminsRoleDefaultPolicy3B6D7AA9": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeaCommentsTableF56E4186Arn14C818E0",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeaCommentsTableF56E4186Arn14C818E0",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttScoringHistoryTable7043A2AAArn1C9D9DE6",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttScoringHistoryTable7043A2AAArn1C9D9DE6",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttLeadershipContextTableF0EB1DFDArn927DFF17",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttLeadershipContextTableF0EB1DFDArn927DFF17",
+              },
+            },
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttSubmitIdeaFn8E76E65DArn87B9A327",
+                },
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttUpdateIdeaFnF0B0AB0FArn56677295",
+                },
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttGetCommentsFnF65E3AFBArnDE8651A9",
+                },
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttUpdateContextFn539B1BEDArn14A2BB98",
+                },
+              ],
+            },
+            {
+              "Action": [
+                "bedrock:InvokeModelWithResponseStream",
+                "bedrock:InvokeModel",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:bedrock:*::foundation-model/anthropic.claude-*-4-*",
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:aws:bedrock:*:",
+                      {
+                        "Ref": "AWS::AccountId",
+                      },
+                      ":inference-profile/us.anthropic.claude-*-4-*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "AdminsRoleDefaultPolicy3B6D7AA9",
+        "Roles": [
+          {
+            "Ref": "AdminsRole9D629CC3",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "EnrichmentWorkflow3736C586": {
+      "DeletionPolicy": "Delete",
+      "DependsOn": [
+        "EnrichmentWorkflowRoleDefaultPolicyCE2407BF",
+        "EnrichmentWorkflowRole678B7570",
+      ],
+      "Properties": {
+        "DefinitionString": {
+          "Fn::Join": [
+            "",
+            [
+              "{"StartAt":"EnrichIdea","States":{"EnrichIdea":{"End":true,"Retry":[{"ErrorEquals":["Lambda.ClientExecutionTimeoutException","Lambda.ServiceException","Lambda.AWSLambdaException","Lambda.SdkClientException"],"IntervalSeconds":2,"MaxAttempts":6,"BackoffRate":2},{"ErrorEquals":["States.ALL"],"IntervalSeconds":5,"MaxAttempts":2,"BackoffRate":2}],"Type":"Task","OutputPath":"$.Payload","Resource":"arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":states:::lambda:invoke","Parameters":{"FunctionName":"",
+              {
+                "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttEnrichmentAgentFnF35A4EF1Arn9A9F4913",
+              },
+              "","Payload.$":"$"}}},"TimeoutSeconds":300}",
+            ],
+          ],
+        },
+        "LoggingConfiguration": {
+          "Destinations": [
+            {
+              "CloudWatchLogsLogGroup": {
+                "LogGroupArn": {
+                  "Fn::GetAtt": [
+                    "EnrichmentWorkflowLogs7AFD2DC9",
+                    "Arn",
+                  ],
+                },
+              },
+            },
+          ],
+          "Level": "ERROR",
+        },
+        "RoleArn": {
+          "Fn::GetAtt": [
+            "EnrichmentWorkflowRole678B7570",
+            "Arn",
+          ],
+        },
+        "StateMachineName": "IF-EnrichmentWorkflow",
+        "TracingConfiguration": {
+          "Enabled": true,
+        },
+      },
+      "Type": "AWS::StepFunctions::StateMachine",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "EnrichmentWorkflowFailedAlarm022B0747": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "TestDatabase:ExportsOutputRefAlarmTopicD01E77F99DF7FB73",
+          },
+        ],
+        "AlarmDescription": "Enrichment workflow execution failed",
+        "AlarmName": "IF-EnrichmentWorkflow-ExecutionFailed",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "Dimensions": [
+          {
+            "Name": "StateMachineArn",
+            "Value": {
+              "Ref": "EnrichmentWorkflow3736C586",
+            },
+          },
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "ExecutionsFailed",
+        "Namespace": "AWS/States",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 0,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "EnrichmentWorkflowLogs7AFD2DC9": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "LogGroupName": "/aws/states/IF-EnrichmentWorkflow",
+        "RetentionInDays": 7,
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "EnrichmentWorkflowRole678B7570": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "states.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "EnrichmentWorkflowRoleDefaultPolicyCE2407BF": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttEnrichmentAgentFnF35A4EF1Arn9A9F4913",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttEnrichmentAgentFnF35A4EF1Arn9A9F4913",
+                      },
+                      ":*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "logs:CreateLogDelivery",
+                "logs:GetLogDelivery",
+                "logs:UpdateLogDelivery",
+                "logs:DeleteLogDelivery",
+                "logs:ListLogDeliveries",
+                "logs:PutResourcePolicy",
+                "logs:DescribeResourcePolicies",
+                "logs:DescribeLogGroups",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+                "xray:GetSamplingRules",
+                "xray:GetSamplingTargets",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "EnrichmentWorkflowRoleDefaultPolicyCE2407BF",
+        "Roles": [
+          {
+            "Ref": "EnrichmentWorkflowRole678B7570",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "IdentityPoolRoles": {
+      "Properties": {
+        "IdentityPoolId": {
+          "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdentityPoolF5C140BA",
+        },
+        "RoleMappings": {
+          "cognitoProvider": {
+            "AmbiguousRoleResolution": "AuthenticatedRole",
+            "IdentityProvider": {
+              "Fn::Join": [
+                "",
+                [
+                  "cognito-idp.",
+                  {
+                    "Ref": "AWS::Region",
+                  },
+                  ".amazonaws.com/",
+                  {
+                    "Fn::ImportValue": "TestDatabase:ExportsOutputRefUserPool6BA7E5F296FD7236",
+                  },
+                  ":",
+                  {
+                    "Fn::ImportValue": "TestDatabase:ExportsOutputRefUserPoolWebClient4C9370B02E2C9FF9",
+                  },
+                ],
+              ],
+            },
+            "RulesConfiguration": {
+              "Rules": [
+                {
+                  "Claim": "cognito:groups",
+                  "MatchType": "Contains",
+                  "RoleARN": {
+                    "Fn::GetAtt": [
+                      "AdminsRole9D629CC3",
+                      "Arn",
+                    ],
+                  },
+                  "Value": "admins",
+                },
+                {
+                  "Claim": "cognito:groups",
+                  "MatchType": "Contains",
+                  "RoleARN": {
+                    "Fn::GetAtt": [
+                      "LeadershipRole0F81A416",
+                      "Arn",
+                    ],
+                  },
+                  "Value": "leadership",
+                },
+              ],
+            },
+            "Type": "Rules",
+          },
+        },
+        "Roles": {
+          "authenticated": {
+            "Fn::GetAtt": [
+              "UsersRoleEDFD8D86",
+              "Arn",
+            ],
+          },
+        },
+      },
+      "Type": "AWS::Cognito::IdentityPoolRoleAttachment",
+    },
+    "LeadershipRole0F81A416": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "ForAnyValue:StringLike": {
+                  "cognito-identity.amazonaws.com:amr": "authenticated",
+                },
+                "StringEquals": {
+                  "cognito-identity.amazonaws.com:aud": {
+                    "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdentityPoolF5C140BA",
+                  },
+                },
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "cognito-identity.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "LeadershipRoleDefaultPolicy54AC67F9": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttLeadershipContextTableF0EB1DFDArn927DFF17",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttLeadershipContextTableF0EB1DFDArn927DFF17",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttScoringHistoryTable7043A2AAArn1C9D9DE6",
+              },
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttScoringHistoryTable7043A2AAArn1C9D9DE6",
+              },
+            },
+            {
+              "Action": "dynamodb:Query",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    {
+                      "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                    },
+                    "/index/SubmitterIndex",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttUpdateContextFn539B1BEDArn14A2BB98",
+                },
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttSubmitIdeaFn8E76E65DArn87B9A327",
+                },
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttGetCommentsFnF65E3AFBArnDE8651A9",
+                },
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttUpdateIdeaFnF0B0AB0FArn56677295",
+                },
+              ],
+            },
+            {
+              "Action": [
+                "bedrock:InvokeModelWithResponseStream",
+                "bedrock:InvokeModel",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:bedrock:*::foundation-model/anthropic.claude-*-4-*",
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:aws:bedrock:*:",
+                      {
+                        "Ref": "AWS::AccountId",
+                      },
+                      ":inference-profile/us.anthropic.claude-*-4-*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "LeadershipRoleDefaultPolicy54AC67F9",
+        "Roles": [
+          {
+            "Ref": "LeadershipRole0F81A416",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "UsersRoleDefaultPolicy859C9AF7": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "dynamodb:PutItem",
+              "Condition": {
+                "ForAllValues:StringEquals": {
+                  "dynamodb:LeadingKeys": [
+                    "\${cognito-identity.amazonaws.com:sub}",
+                  ],
+                },
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+              },
+            },
+            {
+              "Action": "dynamodb:Query",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    {
+                      "Fn::ImportValue": "TestDatabase:ExportsOutputFnGetAttIdeasTable169A6D0CArn6C85FF5E",
+                    },
+                    "/index/SubmitterIndex",
+                  ],
+                ],
+              },
+            },
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttSubmitIdeaFn8E76E65DArn87B9A327",
+                },
+                {
+                  "Fn::ImportValue": "TestFunctions:ExportsOutputFnGetAttGetCommentsFnF65E3AFBArnDE8651A9",
+                },
+              ],
+            },
+            {
+              "Action": [
+                "bedrock:InvokeModelWithResponseStream",
+                "bedrock:InvokeModel",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:bedrock:*::foundation-model/anthropic.claude-*-4-*",
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:aws:bedrock:*:",
+                      {
+                        "Ref": "AWS::AccountId",
+                      },
+                      ":inference-profile/us.anthropic.claude-*-4-*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "UsersRoleDefaultPolicy859C9AF7",
+        "Roles": [
+          {
+            "Ref": "UsersRoleEDFD8D86",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "UsersRoleEDFD8D86": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "ForAnyValue:StringLike": {
+                  "cognito-identity.amazonaws.com:amr": "authenticated",
+                },
+                "StringEquals": {
+                  "cognito-identity.amazonaws.com:aud": {
+                    "Fn::ImportValue": "TestDatabase:ExportsOutputRefIdentityPoolF5C140BA",
+                  },
+                },
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": "cognito-identity.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;
