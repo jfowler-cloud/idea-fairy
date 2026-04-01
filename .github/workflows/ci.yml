@@ -80,10 +80,10 @@ jobs:
 
       - name: CodeQL init
         continue-on-error: true
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: javascript, python
 
       - name: CodeQL analyze
         continue-on-error: true
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
