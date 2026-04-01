@@ -53,7 +53,7 @@ jobs:
           cache-dependency-path: apps/infra/package-lock.json
       - run: cd apps/infra && npm ci
       - name: Set up QEMU for ARM64 Docker builds
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         with:
           platforms: arm64
       - run: cd apps/infra && npx cdk synth
